@@ -19,15 +19,17 @@ export const initWebSocket = (server: HttpServer) => {
     if (!token) {
       return next(new Error("Authentication error"));
     }
-    jwt.verify(
-      token,
-      process.env.JWT_SECRET || "supersecret",
-      (err: any, decoded: any) => {
-        if (err) return next(new Error("Authentication error"));
-        (socket as any).user = decoded;
-        next();
-      },
-    );
+
+    if (!process.env.JWT_SECRET) {
+      logger.error("JWT_SECRET environment variable is not defined");
+      return next(new Error("Authentication error"));
+    }
+
+    jwt.verify(token, process.env.JWT_SECRET, (err: any, decoded: any) => {
+      if (err) return next(new Error("Authentication error"));
+      (socket as any).user = decoded;
+      next();
+    });
   });
 
   io.on("connection", (socket: Socket) => {

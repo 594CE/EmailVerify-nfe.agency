@@ -4,7 +4,10 @@ import jwt from "jsonwebtoken";
 import { User } from "@nfe/database";
 import { logger } from "@nfe/config";
 
-const JWT_SECRET = process.env.JWT_SECRET || "supersecret";
+if (!process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET environment variable is not defined");
+}
+const JWT_SECRET = process.env.JWT_SECRET;
 
 export const register = async (req: Request, res: Response) => {
   try {
