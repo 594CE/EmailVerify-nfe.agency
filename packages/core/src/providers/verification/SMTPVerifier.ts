@@ -14,7 +14,7 @@ export class SMTPVerifier {
       let status = "unknown";
       let isCatchAll = false;
 
-      const [local, domain] = email.split("@");
+      const [, domain] = email.split("@");
       const senderDomain = process.env.SENDER_DOMAIN || "example.com";
 
       socket.on("data", (data) => {
