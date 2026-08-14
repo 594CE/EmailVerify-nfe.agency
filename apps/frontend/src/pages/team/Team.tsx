@@ -1,16 +1,20 @@
 import { useState, useEffect } from "react";
 import { UserPlus, Settings, MoreVertical } from "lucide-react";
 import api from "../../utils/api";
+import { useAuthStore } from "../../store/useAuthStore";
 
 export default function Team() {
-  const [_team, setTeam] = useState<any>(null);
+  const [team, setTeam] = useState<any>(null);
+  const [members, setMembers] = useState<any[]>([]);
   const [inviteEmail, setInviteEmail] = useState("");
+  const { user } = useAuthStore();
 
   useEffect(() => {
     const fetchTeam = async () => {
       try {
         const res = await api.get("/teams");
         setTeam(res.data.team);
+        setMembers(res.data.members || []);
       } catch (err) {
         console.error(err);
       }
@@ -70,26 +74,42 @@ export default function Team() {
           <h2 className="font-semibold text-slate-800">Members</h2>
         </div>
         <div className="divide-y divide-slate-200">
-          {/* Mock members since we don't have a full member list endpoint yet */}
-          <div className="p-6 flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="h-10 w-10 bg-primary-100 text-primary-700 rounded-full flex items-center justify-center font-bold">
-                JD
+          {members.map((member) => {
+            const isCurrentUser = user && user.id === member._id;
+            const initials = member.name
+              ? member.name
+                  .split(" ")
+                  .map((n: string) => n[0])
+                  .join("")
+                  .toUpperCase()
+                  .substring(0, 2)
+              : member.email.substring(0, 2).toUpperCase();
+            const isOwner = team && team.ownerId === member._id;
+
+            return (
+              <div key={member._id} className="p-6 flex items-center justify-between">
+                <div className="flex items-center space-x-4">
+                  <div className="h-10 w-10 bg-primary-100 text-primary-700 rounded-full flex items-center justify-center font-bold">
+                    {initials}
+                  </div>
+                  <div>
+                    <div className="font-medium text-slate-800">
+                      {member.name || "Unknown User"} {isCurrentUser && "(You)"}
+                    </div>
+                    <div className="text-sm text-slate-500">{member.email}</div>
+                  </div>
+                </div>
+                <div className="flex items-center space-x-4">
+                  <span className="px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-xs font-medium">
+                    {isOwner ? "Owner" : "Member"}
+                  </span>
+                  <button className="text-slate-400 hover:text-slate-600">
+                    <MoreVertical className="h-5 w-5" />
+                  </button>
+                </div>
               </div>
-              <div>
-                <div className="font-medium text-slate-800">John Doe (You)</div>
-                <div className="text-sm text-slate-500">john@example.com</div>
-              </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <span className="px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-xs font-medium">
-                Owner
-              </span>
-              <button className="text-slate-400 hover:text-slate-600">
-                <MoreVertical className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
+            );
+          })}
         </div>
       </div>
     </div>
