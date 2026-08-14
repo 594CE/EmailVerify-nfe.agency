@@ -143,7 +143,13 @@ async function start() {
             title: id,
           }));
 
-          const fileExists = fs.existsSync(resultsPath);
+          let fileExists = false;
+          try {
+            await fs.promises.access(resultsPath);
+            fileExists = true;
+          } catch {
+            fileExists = false;
+          }
           const csvWriter = createObjectCsvWriter({
             path: resultsPath,
             header: headers,
