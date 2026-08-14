@@ -40,7 +40,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 app.use(helmet());
-app.use(cors({ origin: process.env.FRONTEND_URL || "*" }));
+app.use(cors({ origin: process.env.FRONTEND_URL || false }));
 app.use(compression());
 // Webhook route needs raw body parser
 app.use("/api/billing/webhook", express.raw({ type: "application/json" }));
