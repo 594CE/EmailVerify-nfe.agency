@@ -3,6 +3,7 @@ import fs from "fs";
 import csv from "csv-parser";
 import { createObjectCsvWriter } from "csv-writer";
 import Redis from "ioredis";
+import pMap from "p-map";
 
 import { logger, redisConnection, bulkVerificationQueue } from "@nfe/config";
 import { connectDB, BulkJob } from "@nfe/database";
@@ -115,26 +116,28 @@ async function start() {
           isLastChunk,
         } = job.data;
 
-        const results: any[] = [];
-
         // Process serially within chunk or map concurrently (limit concurrency)
-        for (const row of rows) {
-          const emailKey =
-            Object.keys(row).find((k) => k.toLowerCase().includes("email")) ||
-            Object.keys(row)[0];
-          const email = row[emailKey];
+        const results = await pMap(
+          rows,
+          async (row: any) => {
+            const emailKey =
+              Object.keys(row).find((k) => k.toLowerCase().includes("email")) ||
+              Object.keys(row)[0];
+            const email = row[emailKey];
 
-          if (email) {
-            try {
-              const result = await VerificationService.verifyEmail(email);
-              results.push({ ...row, ...result });
-            } catch (e) {
-              results.push({ ...row, status: "error", score: 0 });
+            if (email) {
+              try {
+                const result = await VerificationService.verifyEmail(email);
+                return { ...row, ...result };
+              } catch (e) {
+                return { ...row, status: "error", score: 0 };
+              }
+            } else {
+              return { ...row, status: "invalid", score: 0 };
             }
-          } else {
-            results.push({ ...row, status: "invalid", score: 0 });
-          }
-        }
+          },
+          { concurrency: 10 }
+        );
 
         // Append to CSV
         if (results.length > 0) {

@@ -8,6 +8,9 @@
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts"
   },
   "dependencies": {
+    "@nfe/config": "workspace:*",
+    "@nfe/core": "workspace:*",
+    "@nfe/database": "workspace:*",
     "bullmq": "^5.7.8",
     "csv-parser": "^3.2.1",
     "csv-writer": "^1.6.0",
@@ -15,10 +18,8 @@
     "fs-extra": "^11.3.5",
     "ioredis": "^5.4.1",
     "mongoose": "^8.3.4",
-    "pino": "^9.0.0",
-    "@nfe/config": "workspace:*",
-    "@nfe/database": "workspace:*",
-    "@nfe/core": "workspace:*"
+    "p-map": "^7.0.6",
+    "pino": "^9.0.0"
   },
   "devDependencies": {
     "@nfe/shared": "workspace:*",
