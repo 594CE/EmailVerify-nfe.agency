@@ -9,12 +9,13 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "mongoose": "^8.3.4",
-    "@nfe/config": "workspace:*"
+    "@nfe/config": "workspace:*",
+    "mongoose": "^8.3.4"
   },
   "devDependencies": {
+    "@nfe/tsconfig": "workspace:*",
     "@types/node": "^20.0.0",
-    "typescript": "^5.4.5",
-    "@nfe/tsconfig": "workspace:*"
+    "mongodb-memory-server": "^11.2.0",
+    "typescript": "^5.4.5"
   }
 }

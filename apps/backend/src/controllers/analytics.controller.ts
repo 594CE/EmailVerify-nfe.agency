@@ -1,45 +1,41 @@
 import { Request, Response } from "express";
 import { VerificationLog } from "@nfe/database";
 import { logger } from "@nfe/config";
+import mongoose from "mongoose";
 
 export const getAnalytics = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user.userId;
+    const objectIdUserId = new mongoose.Types.ObjectId(userId);
 
-    const logs = await VerificationLog.find({ userId });
+    const aggResult = await VerificationLog.aggregate([
+      { $match: { userId: objectIdUserId } },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: 1 },
+          valid: { $sum: { $cond: [{ $eq: ["$status", "valid"] }, 1, 0] } },
+          invalid: { $sum: { $cond: [{ $eq: ["$status", "invalid"] }, 1, 0] } },
+          risky: { $sum: { $cond: [{ $eq: ["$status", "risky"] }, 1, 0] } },
+          disposable: { $sum: { $cond: [{ $eq: ["$status", "disposable"] }, 1, 0] } },
+          catchAll: { $sum: { $cond: [{ $eq: ["$status", "catch-all"] }, 1, 0] } },
+        },
+      },
+    ]);
 
-    const total = logs.length;
-    let valid = 0;
-    let invalid = 0;
-    let risky = 0;
-    let disposable = 0;
-    let catchAll = 0;
+    const metrics = aggResult[0] || {
+      total: 0,
+      valid: 0,
+      invalid: 0,
+      risky: 0,
+      disposable: 0,
+      catchAll: 0,
+    };
 
-    logs.forEach((log) => {
-      switch (log.status) {
-        case "valid":
-          valid++;
-          break;
-        case "invalid":
-          invalid++;
-          break;
-        case "risky":
-          risky++;
-          break;
-        case "disposable":
-          disposable++;
-          break;
-        case "catch-all":
-          catchAll++;
-          break;
-      }
-    });
+    const { total, valid, invalid, risky, disposable, catchAll } = metrics;
 
     const successRate = total ? (valid / total) * 100 : 0;
     const bounceRisk = total ? ((invalid + risky) / total) * 100 : 0;
-
-    // In a real application, you might use MongoDB aggregations for this
-    // e.g. await VerificationLog.aggregate([...])
 
     res.json({
       total,
