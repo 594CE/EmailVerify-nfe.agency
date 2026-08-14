@@ -12,36 +12,36 @@ This document serves as the persistent coordination and architecture state refer
 
 ## Files Modified
 
-* `apps/frontend/package.json`
-* `apps/frontend/Dockerfile`
-* `docker/nginx/nginx.conf`
-* `docker-compose.yml`
+- `apps/frontend/package.json`
+- `apps/frontend/Dockerfile`
+- `docker/nginx/nginx.conf`
+- `docker-compose.yml`
 
 ## Infrastructure & Runtime Changes
 
-* Removed deprecated `version: '3.8'` from `docker-compose.yml`.
-* Removed external port binding for the frontend (`3000:3000`) since traffic should strictly flow through the Nginx reverse proxy.
-* Modified the Dockerfile build process for the frontend to accept `VITE_API_URL` and expose it to the `vite build` context.
-* Services now rely on standard `wget` spider tests for healthchecks during automated deployment.
+- Removed deprecated `version: '3.8'` from `docker-compose.yml`.
+- Removed external port binding for the frontend (`3000:3000`) since traffic should strictly flow through the Nginx reverse proxy.
+- Modified the Dockerfile build process for the frontend to accept `VITE_API_URL` and expose it to the `vite build` context.
+- Services now rely on standard `wget` spider tests for healthchecks during automated deployment.
 
 ## Assumptions Made
 
-* The frontend application is strictly static post-build and does not rely on SSR logic requiring Node.js runtime.
-* Nginx proxy handles SSL termination externally (e.g. via Lightsail or Cloudflare) since the configuration strictly binds on 80.
-* Redis and MongoDB are run as simple instances in containers; no clustered infrastructure is required in the short-term.
+- The frontend application is strictly static post-build and does not rely on SSR logic requiring Node.js runtime.
+- Nginx proxy handles SSL termination externally (e.g. via Lightsail or Cloudflare) since the configuration strictly binds on 80.
+- Redis and MongoDB are run as simple instances in containers; no clustered infrastructure is required in the short-term.
 
 ## Validations Performed
 
-* Validated syntax and structural schema changes using `docker compose config`.
-* Monorepo dependency maps were validated via successful execution of `pnpm install`, `pnpm build`, and `pnpm test`.
+- Validated syntax and structural schema changes using `docker compose config`.
+- Monorepo dependency maps were validated via successful execution of `pnpm install`, `pnpm build`, and `pnpm test`.
 
 ## Rollback Considerations
 
-* Reverting `docker-compose.yml` modifications will re-introduce host mounts, breaking cloud deployment unless built locally.
-* Reverting frontend build logic will break `VITE_API_URL` bindings causing broken API requests.
+- Reverting `docker-compose.yml` modifications will re-introduce host mounts, breaking cloud deployment unless built locally.
+- Reverting frontend build logic will break `VITE_API_URL` bindings causing broken API requests.
 
 ## Integration Concerns for Other Agents
 
-* **Frontend Developers:** Do not rely on runtime `import.meta.env` for environment variable injection when modifying the Docker deployment process; Vite is configured for static builds.
-* **Backend Developers:** A `/health` endpoint is heavily relied upon by the orchestrator. Modifying this endpoint in Express (`apps/backend/src/index.ts`) will break Docker compose start-up sequences.
-* **Architecture Rules:** Ensure all cross-package imports use the `@nfe` namespace boundaries properly so Turborepo can appropriately cache and resolve dependencies.
+- **Frontend Developers:** Do not rely on runtime `import.meta.env` for environment variable injection when modifying the Docker deployment process; Vite is configured for static builds.
+- **Backend Developers:** A `/health` endpoint is heavily relied upon by the orchestrator. Modifying this endpoint in Express (`apps/backend/src/index.ts`) will break Docker compose start-up sequences.
+- **Architecture Rules:** Ensure all cross-package imports use the `@nfe` namespace boundaries properly so Turborepo can appropriately cache and resolve dependencies.
