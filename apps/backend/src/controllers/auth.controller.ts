@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 import { User } from "@nfe/database";
 import { logger } from "@nfe/config";
 
-const JWT_SECRET = process.env.JWT_SECRET || "supersecret";
+const JWT_SECRET = process.env.JWT_SECRET as string;
 
 export const register = async (req: Request, res: Response) => {
   try {
