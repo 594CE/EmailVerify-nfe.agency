@@ -3,12 +3,28 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { User } from "@nfe/database";
 import { logger } from "@nfe/config";
+import { z } from "zod";
 
 const JWT_SECRET = process.env.JWT_SECRET || "supersecret";
 
+const registerSchema = z.object({
+  email: z.string().email("Invalid email format"),
+  password: z.string().min(8, "Password must be at least 8 characters long"),
+  name: z.string().min(1, "Name is required"),
+});
+
 export const register = async (req: Request, res: Response) => {
   try {
-    const { email, password, name } = req.body;
+    const validationResult = registerSchema.safeParse(req.body);
+
+    if (!validationResult.success) {
+      return res.status(400).json({
+        message: "Invalid input",
+        errors: validationResult.error.errors
+      });
+    }
+
+    const { email, password, name } = validationResult.data;
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
