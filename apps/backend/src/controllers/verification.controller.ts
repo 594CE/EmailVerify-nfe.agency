@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { verificationQueue, bulkVerificationQueue } from "@nfe/config";
+import { bulkVerificationQueue } from "@nfe/config";
 import { VerificationLog } from "@nfe/database";
 import { BulkJob } from "@nfe/database";
 import { VerificationService } from "@nfe/core";
