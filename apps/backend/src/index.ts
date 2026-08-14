@@ -33,6 +33,10 @@ createBullBoard({
   serverAdapter: serverAdapter,
 });
 
+if (!process.env.FRONTEND_URL) {
+  throw new Error("FRONTEND_URL environment variable is required for CORS configuration");
+}
+
 app.use((req: Request, res: Response, next: NextFunction) => {
   req.headers["x-correlation-id"] =
     req.headers["x-correlation-id"] || randomUUID();
@@ -40,7 +44,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 app.use(helmet());
-app.use(cors({ origin: process.env.FRONTEND_URL || "*" }));
+app.use(cors({ origin: process.env.FRONTEND_URL }));
 app.use(compression());
 // Webhook route needs raw body parser
 app.use("/api/billing/webhook", express.raw({ type: "application/json" }));

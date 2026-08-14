@@ -7,9 +7,13 @@ import jwt from "jsonwebtoken";
 let io: Server;
 
 export const initWebSocket = (server: HttpServer) => {
+  if (!process.env.FRONTEND_URL) {
+    throw new Error("FRONTEND_URL environment variable is required for WebSocket CORS configuration");
+  }
+
   io = new Server(server, {
     cors: {
-      origin: process.env.FRONTEND_URL || "*",
+      origin: process.env.FRONTEND_URL,
       methods: ["GET", "POST"],
     },
   });
