@@ -85,6 +85,11 @@ initWebSocket(server);
 import "./websockets/redisSubscriber";
 
 const startServer = async () => {
+  if (!process.env.JWT_SECRET) {
+    logger.error("FATAL ERROR: JWT_SECRET is not defined.");
+    process.exit(1);
+  }
+
   await connectDB();
   server.listen(PORT, () => {
     logger.info(`Server running on port ${PORT}`);

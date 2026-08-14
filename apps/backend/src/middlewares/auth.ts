@@ -21,7 +21,7 @@ export const authenticateJWT = (
 
     jwt.verify(
       token,
-      process.env.JWT_SECRET || "supersecret",
+      process.env.JWT_SECRET as string,
       (err: any, user: any) => {
         if (err) {
           logger.warn("Invalid JWT token");

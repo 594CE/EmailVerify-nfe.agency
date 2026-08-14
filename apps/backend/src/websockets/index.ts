@@ -21,7 +21,7 @@ export const initWebSocket = (server: HttpServer) => {
     }
     jwt.verify(
       token,
-      process.env.JWT_SECRET || "supersecret",
+      process.env.JWT_SECRET as string,
       (err: any, decoded: any) => {
         if (err) return next(new Error("Authentication error"));
         (socket as any).user = decoded;
