@@ -19,7 +19,7 @@ export class VerificationService {
       });
     }
 
-    const { isDisposable, isRoleAccount } = DisposableDetector.check(email);
+    const { isDisposable, isRoleAccount } = await DisposableDetector.check(email);
     const domain = email.split("@")[1];
 
     const { hasMx, mxRecords, hasSpf } = await DNSChecker.check(domain);
