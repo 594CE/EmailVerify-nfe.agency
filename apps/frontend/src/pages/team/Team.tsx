@@ -1,22 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { UserPlus, Settings, MoreVertical } from "lucide-react";
 import api from "../../utils/api";
 
 export default function Team() {
-  const [_team, setTeam] = useState<any>(null);
   const [inviteEmail, setInviteEmail] = useState("");
-
-  useEffect(() => {
-    const fetchTeam = async () => {
-      try {
-        const res = await api.get("/teams");
-        setTeam(res.data.team);
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    fetchTeam();
-  }, []);
 
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();
