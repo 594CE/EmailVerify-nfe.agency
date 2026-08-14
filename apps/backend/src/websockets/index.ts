@@ -4,6 +4,11 @@ import { logger } from "@nfe/config";
 import { setIO } from "../utils/socketInstance";
 import jwt from "jsonwebtoken";
 
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error("FATAL ERROR: JWT_SECRET is not defined.");
+}
+
 let io: Server;
 
 export const initWebSocket = (server: HttpServer) => {
@@ -21,7 +26,7 @@ export const initWebSocket = (server: HttpServer) => {
     }
     jwt.verify(
       token,
-      process.env.JWT_SECRET || "supersecret",
+      JWT_SECRET,
       (err: any, decoded: any) => {
         if (err) return next(new Error("Authentication error"));
         (socket as any).user = decoded;
