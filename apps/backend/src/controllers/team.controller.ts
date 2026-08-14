@@ -35,8 +35,11 @@ export const getTeam = async (req: Request, res: Response) => {
       return res.status(404).json({ message: "Team not found" });
     }
 
-    // In a real app, we would query members of the team here.
-    res.status(200).json({ team: user.teamId });
+    const members = await User.find({ teamId: user.teamId._id }).select(
+      "-passwordHash",
+    );
+
+    res.status(200).json({ team: user.teamId, members });
   } catch (error) {
     logger.error({ err: error }, "Error getting team");
     res.status(500).json({ message: "Internal server error" });
