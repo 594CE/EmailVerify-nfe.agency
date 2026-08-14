@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { stripe } from "@nfe/config";
-import { User } from "@nfe/database";
+import { User, Team } from "@nfe/database";
 import { logger } from "@nfe/config";
 
 export const createCheckoutSession = async (req: Request, res: Response) => {
@@ -62,16 +62,73 @@ export const stripeWebhook = async (req: Request, res: Response) => {
 
   // Handle the event
   switch (event.type) {
-    case "checkout.session.completed":
+    case "checkout.session.completed": {
       const session = event.data.object as any;
-      // Handle successful subscription
+      try {
+        const customerId = session.customer;
+        const user = await User.findOne({ stripeCustomerId: customerId });
+
+        if (user) {
+          const lineItems = await stripe.checkout.sessions.listLineItems(session.id);
+          const priceId = lineItems.data[0]?.price?.id;
+
+          if (priceId) {
+            const plan = priceId.replace("price_", "");
+            if (["free", "starter", "growth", "agency"].includes(plan)) {
+              user.subscriptionPlan = plan as any;
+              await user.save();
+              logger.info({ userId: user._id, plan }, "Updated user subscription plan from checkout session");
+            }
+          }
+        }
+      } catch (err) {
+        logger.error({ err, sessionId: session.id }, "Error handling checkout session completed");
+      }
       logger.info({ session }, "Checkout session completed");
       break;
-    case "invoice.payment_succeeded":
+    }
+    case "invoice.payment_succeeded": {
       const invoice = event.data.object as any;
-      // Add credits based on plan
+      try {
+        const customerId = invoice.customer;
+        const user = await User.findOne({ stripeCustomerId: customerId });
+
+        if (user) {
+          const priceId = invoice.lines?.data?.[0]?.price?.id;
+          let creditsToAdd = 0;
+
+          if (priceId) {
+            const plan = priceId.replace("price_", "");
+            if (["free", "starter", "growth", "agency"].includes(plan)) {
+              user.subscriptionPlan = plan as any;
+            }
+
+            if (priceId === "price_starter") creditsToAdd = 10000;
+            else if (priceId === "price_growth") creditsToAdd = 50000;
+            else if (priceId === "price_free") creditsToAdd = 100; // Assuming 100 as fallback/free tier
+          }
+
+          if (creditsToAdd > 0) {
+            if (user.teamId) {
+              const team = await Team.findById(user.teamId);
+              if (team) {
+                team.pooledCredits += creditsToAdd;
+                await team.save();
+                logger.info({ teamId: team._id, credits: creditsToAdd }, "Added credits to team pool");
+              }
+            } else {
+              user.credits += creditsToAdd;
+            }
+          }
+          await user.save();
+          logger.info({ userId: user._id, creditsAdded: creditsToAdd }, "Processed invoice payment success");
+        }
+      } catch (err) {
+        logger.error({ err, invoiceId: invoice.id }, "Error handling invoice payment succeeded");
+      }
       logger.info({ invoice }, "Invoice payment succeeded");
       break;
+    }
     default:
       logger.info({ type: event.type }, "Unhandled event type");
   }
