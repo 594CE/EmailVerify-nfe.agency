@@ -19,19 +19,20 @@ export const authenticateJWT = (
   if (authHeader) {
     const token = authHeader.split(" ")[1];
 
-    jwt.verify(
-      token,
-      process.env.JWT_SECRET || "supersecret",
-      (err: any, user: any) => {
-        if (err) {
-          logger.warn("Invalid JWT token");
-          return res.status(403).json({ message: "Forbidden" });
-        }
+    if (!process.env.JWT_SECRET) {
+      logger.error("JWT_SECRET environment variable is not defined");
+      return res.status(500).json({ message: "Internal Server Error" });
+    }
 
-        req.user = user;
-        next();
-      },
-    );
+    jwt.verify(token, process.env.JWT_SECRET, (err: any, user: any) => {
+      if (err) {
+        logger.warn("Invalid JWT token");
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      req.user = user;
+      next();
+    });
   } else {
     res.status(401).json({ message: "Unauthorized" });
   }
