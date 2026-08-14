@@ -3,9 +3,16 @@ import { stripe } from "@nfe/config";
 import { User } from "@nfe/database";
 import { logger } from "@nfe/config";
 
+const ALLOWED_PLAN_IDS = ["price_free", "price_starter", "price_growth"];
+
 export const createCheckoutSession = async (req: Request, res: Response) => {
   try {
     const { planId } = req.body;
+
+    if (!ALLOWED_PLAN_IDS.includes(planId)) {
+      return res.status(400).json({ message: "Invalid plan ID" });
+    }
+
     // Assuming authenticated user
     const userId = (req as any).user?.userId;
 
