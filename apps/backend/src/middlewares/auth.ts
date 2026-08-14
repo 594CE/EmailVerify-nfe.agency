@@ -2,6 +2,11 @@ import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { logger } from "@nfe/config";
 
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error("FATAL ERROR: JWT_SECRET is not defined.");
+}
+
 export interface AuthRequest extends Request {
   user?: {
     userId: string;
@@ -21,7 +26,7 @@ export const authenticateJWT = (
 
     jwt.verify(
       token,
-      process.env.JWT_SECRET || "supersecret",
+      JWT_SECRET,
       (err: any, user: any) => {
         if (err) {
           logger.warn("Invalid JWT token");
